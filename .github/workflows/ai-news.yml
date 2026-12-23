@@ -2,8 +2,9 @@ name: AI 뉴스 모으기
 
 on:
   schedule:
-    # UTC 기준입니다. 22:43 UTC = 한국 시각 매일 오전 7:43
-    - cron: "43 22 * * *"
+    # UTC 기준입니다. (한국 시각 - 9시간)
+    - cron: "50 22 * * *" # 한국 시각 오전 7:50
+    - cron: "30 10 * * *" # 한국 시각 오후 7:30
   workflow_dispatch:
 
 permissions:

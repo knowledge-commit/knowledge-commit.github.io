@@ -1,7 +1,8 @@
 """제미나이, 클로드, GPT 소식과 벤치마크 점수를 모읍니다. (파이썬 기본 기능만 사용)
 
 1. 소식 글: RSS에서 제목과 링크를 모아 GPT, Gemini, Claude 그룹에 글을 하나씩 만들고,
-   모델 이름이 없는 AI 소식은 "AI 뉴스 모음"으로 만듭니다.
+   모델 이름이 없는 AI 소식은 "AI 뉴스 모음"으로 만듭니다. 같은 날 다시 실행하면
+   새 글을 만들지 않고 그날 글에 이어 붙입니다.
 2. 정리: 일주일이 지난 소식 글은 그룹별, 월별로 한 글에 합치고 원래 글은 지웁니다.
 3. 점수 페이지: Epoch AI의 종합 점수(ECI)를 받아 ai-model-scores.md를 고칩니다.
 """
@@ -149,6 +150,37 @@ def archive_old_news():
         print(f"합침: {path.name} -> {target.name}")
 
 
+def find_today_post(today, group):
+    """오늘(한국 날짜) 이미 만든 같은 그룹의 뉴스봇 글을 찾습니다."""
+    for path in sorted(POSTS.glob("2*.md")):
+        try:
+            written = datetime.strptime(path.stem, "%Y-%m-%d-%H%M%S").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if written.astimezone(KST).date() != today.date():
+            continue
+        parts = path.read_text(encoding="utf-8").split("---", 2)
+        if len(parts) == 3 and read_field(parts[1], "author") == AUTHOR and read_field(parts[1], "group") == group:
+            return path
+    return None
+
+
+def add_to_post(path, blocks):
+    """같은 소제목이 있으면 그 아래 맨 위에, 없으면 글 끝에 새 소식을 넣습니다."""
+    text = path.read_text(encoding="utf-8").rstrip()
+    for head, lines in blocks.items():
+        if not lines:
+            continue
+        new = "\n".join(lines)
+        heading = re.search(rf"^## {re.escape(head)}[ \t]*\n+", text + "\n", re.M)
+        if heading:
+            text = f"{text[:heading.start()]}## {head}\n\n{new}\n{text[heading.end():]}"
+        else:
+            text += f"\n\n## {head}\n\n{new}"
+    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+    print(f"추가: {path}")
+
+
 def collect_news():
     """소식 글을 만들고, 읽는 데 성공한 피드 수를 돌려줍니다."""
     now = datetime.now(timezone.utc)
@@ -190,6 +222,9 @@ def collect_news():
         sections = [f"## {head}\n\n" + "\n".join(lines) for head, lines in blocks.items() if lines]
         if not sections:
             print(f"{name}: 새 소식 없음")
+            continue
+        if path := find_today_post(today, group):
+            add_to_post(path, blocks)
             continue
         # 파일 이름이 겹치지 않게 1초씩 다르게 합니다.
         path = POSTS / f"{now + timedelta(seconds=order):%Y-%m-%d-%H%M%S}.md"
