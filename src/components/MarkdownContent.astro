@@ -1,11 +1,14 @@
 ---
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import Comments from "./Comments.astro";
 import RecentPosts from "./RecentPosts.astro";
 
 // 글에 등록된 첨부파일 경로를 다운로드 링크로 바꿉니다.
 const { id, data } = Astro.locals.starlightRoute.entry;
 const { files } = data;
 const isHome = !id || id === "index";
+// 뉴스봇 글은 일주일 뒤 합쳐져 주소가 바뀌므로 댓글을 달지 않습니다.
+const hasComments = id.startsWith("posts/") && data.author !== "뉴스봇";
 const decode = (text: string) => {
   try {
     return decodeURIComponent(text);
@@ -43,6 +46,8 @@ const attachments = [files ?? []]
     </section>
   )
 }
+
+{hasComments && <Comments />}
 
 <style>
   .attachments {
