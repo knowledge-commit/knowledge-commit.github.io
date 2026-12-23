@@ -57,6 +57,13 @@ content:
         options:
           media: files
           multiple: true
+      - name: downloads
+        label: 프로그램·큰 파일 링크 (GitHub Releases, 구글 드라이브 등)
+        type: object
+        list: true
+        fields:
+          - { name: name, label: "표시 이름 (예: Famo 1.0 윈도우용)", type: string, required: true }
+          - { name: url, label: "다운로드 주소 (https://로 시작)", type: string, required: true }
 
   - name: topics
     label: 주제 관리

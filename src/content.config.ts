@@ -11,6 +11,9 @@ export const collections = {
         author: z.string().nullish(),
         topic: z.string().nullish(),
         group: z.string().nullish(),
+        downloads: z
+          .array(z.object({ name: z.string().nullish(), url: z.string().nullish() }))
+          .nullish(),
         files: z.union([z.string(), z.array(z.string())]).nullish(),
       }),
     }),
