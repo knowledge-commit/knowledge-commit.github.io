@@ -43,6 +43,18 @@ const url = config.url.trim();
       reader.readAsDataURL(blob);
     });
 
+  // 드라이브로 바로 보냅니다. 성공 여부는 스크립트에 따로 물어보므로 여기서는 오류를 넘깁니다.
+  const putDirect = (target: string, file: File, start: number, progress: (sent: number) => void) =>
+    new Promise<void>((resolve) => {
+      const request = new XMLHttpRequest();
+      request.open("PUT", target);
+      // 브라우저가 스스로 다시 보내도 어긋나지 않게 항상 위치를 알립니다.
+      request.setRequestHeader("Content-Range", `bytes ${start}-${file.size - 1}/${file.size}`);
+      request.upload.onprogress = (event) => progress(start + event.loaded);
+      request.onloadend = () => resolve();
+      request.send(file.slice(start));
+    });
+
   const box = document.querySelector<HTMLElement>(".uploader");
   if (box) {
     const url = box.dataset.url!;
@@ -71,8 +83,35 @@ const url = config.url.trim();
       who.remember();
       let next = 0;
       let fails = 0;
+      const progress = (sent: number) => {
+        const percent = Math.min(99, Math.floor((sent / file.size) * 100));
+        status.textContent = `${file.name} 올리는 중: ${percent}%`;
+      };
+
+      // 1. 빠른 길: 드라이브로 직접. 조금이라도 나아갔으면 끊긴 곳부터 다시 보냅니다.
+      while (start.url) {
+        progress(next);
+        await putDirect(start.url, file, next, progress);
+        let result;
+        for (let tries = 1; ; tries++) {
+          try {
+            result = await send(url, { action: "status", upload: start.upload });
+            if (result.error === "server") throw new Error("server");
+            break;
+          } catch (error) {
+            if (tries > 5) throw error;
+            await wait(2000 * tries);
+          }
+        }
+        if (result.error) throw new Error(result.error);
+        if (result.link) return result.link as string;
+        if (result.next <= next) break;
+        next = result.next;
+      }
+
+      // 2. 직접 보내기가 막히면 스크립트를 거쳐 나눠 올립니다. 느리지만 확실합니다.
       for (;;) {
-        status.textContent = `${file.name} 올리는 중: ${Math.floor((next / file.size) * 100)}%`;
+        progress(next);
         let result;
         try {
           result = fails
