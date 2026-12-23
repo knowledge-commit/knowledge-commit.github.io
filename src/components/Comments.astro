@@ -1,69 +1,160 @@
 ---
-import config from "../data/giscus.json";
+import config from "../data/backend.json";
+import "../styles/forms.css";
+import Who from "./Who.astro";
 
-// 값이 비어 있으면 댓글 칸을 만들지 않습니다.
-const ready = config.repoId && config.categoryId;
+// 주소가 비어 있으면 댓글 칸을 만들지 않습니다.
+const url = config.url.trim();
+const post = Astro.locals.starlightRoute.entry.id;
 ---
 
 {
-  ready && (
-    <section
-      class="comments"
-      aria-labelledby="comments-title"
-      data-repo={config.repo}
-      data-repo-id={config.repoId}
-      data-category={config.category}
-      data-category-id={config.categoryId}
-    >
+  url && (
+    <section class="comments kc" aria-labelledby="comments-title" data-url={url} data-post={post}>
       <h2 id="comments-title">댓글</h2>
-      <p>GitHub 계정으로 로그인하면 댓글을 쓸 수 있습니다.</p>
+      <ol class="list" />
+      <p class="empty">댓글을 불러오는 중입니다.</p>
+      <form>
+        <Who />
+        <label>
+          댓글
+          <textarea name="body" required maxlength="2000" rows="3" />
+        </label>
+        <div class="foot">
+          <button type="submit" class="submit">댓글 쓰기</button>
+          <p class="status" role="status" />
+        </div>
+      </form>
+      <noscript>댓글을 보려면 자바스크립트를 켜 주세요.</noscript>
     </section>
   )
 }
 
 <script>
-  // 블로그의 밝은/어두운 테마에 댓글 색을 맞춥니다.
-  const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  import { MESSAGES, get, send, setupWho, store } from "../backend";
+
+  interface Comment {
+    id: string;
+    name: string;
+    body: string;
+    created_at: string;
+  }
 
   const box = document.querySelector<HTMLElement>(".comments");
   if (box) {
-    const script = document.createElement("script");
-    script.src = "https://giscus.app/client.js";
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    Object.assign(script.dataset, {
-      ...box.dataset,
-      mapping: "pathname",
-      strict: "1",
-      reactionsEnabled: "1",
-      emitMetadata: "0",
-      inputPosition: "top",
-      theme: theme(),
-      lang: "ko",
-      loading: "lazy",
-    });
-    box.append(script);
+    const { url = "", post = "" } = box.dataset;
+    const list = box.querySelector<HTMLOListElement>(".list")!;
+    const empty = box.querySelector<HTMLElement>(".empty")!;
+    const form = box.querySelector<HTMLFormElement>("form")!;
+    const status = box.querySelector<HTMLElement>(".status")!;
+    const submit = box.querySelector<HTMLButtonElement>(".submit")!;
+    const text = box.querySelector<HTMLTextAreaElement>("textarea")!;
+    const who = setupWho(form);
+    let comments: Comment[] = [];
 
-    new MutationObserver(() => {
-      document
-        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
-        ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
-    }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    // 이 브라우저가 쓴 댓글만 지울 수 있게 하는 임의의 값입니다.
+    const token = () => {
+      let value = store.get("token", "");
+      if (!value) {
+        value = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+        store.set("token", value);
+      }
+      return value;
+    };
+
+    const draw = () => {
+      const mine = new Set(store.get<string[]>("mine", []));
+      list.replaceChildren(
+        ...comments.map((comment) => {
+          const item = document.createElement("li");
+          const head = document.createElement("p");
+          const name = document.createElement("strong");
+          const time = document.createElement("time");
+          const body = document.createElement("p");
+          head.className = "head";
+          body.className = "text";
+          // textContent로 넣어 댓글 속 HTML이 실행되지 않게 합니다.
+          name.textContent = comment.name;
+          body.textContent = comment.body;
+          time.dateTime = comment.created_at;
+          time.textContent = new Date(comment.created_at).toLocaleString("ko-KR", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          });
+          head.append(name, time);
+          if (mine.has(comment.id)) {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "link";
+            remove.textContent = "삭제";
+            remove.addEventListener("click", () => erase(comment.id, remove));
+            head.append(remove);
+          }
+          item.append(head, body);
+          return item;
+        }),
+      );
+      empty.hidden = comments.length > 0;
+      empty.textContent = "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.";
+    };
+
+    const erase = async (id: string, button: HTMLButtonElement) => {
+      if (!confirm("이 댓글을 지울까요?")) return;
+      button.disabled = true;
+      status.textContent = "지우는 중입니다.";
+      try {
+        const { error } = await send(url, { action: "delete", id, token: token() });
+        if (error) throw new Error(error);
+        comments = comments.filter((c) => c.id !== id);
+        draw();
+        status.textContent = "댓글을 지웠습니다.";
+      } catch (error) {
+        button.disabled = false;
+        status.textContent = MESSAGES[(error as Error).message] ?? "댓글을 지우지 못했습니다. 잠시 뒤 다시 해 주세요.";
+      }
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.textContent = "올리는 중입니다.";
+      try {
+        const { comment, error } = await send(url, {
+          action: "comment",
+          post,
+          body: text.value.trim(),
+          token: token(),
+          ...who.read(),
+        });
+        if (comment) {
+          who.remember();
+          store.set("mine", [...store.get<string[]>("mine", []), comment.id]);
+          comments = [...comments, comment];
+          draw();
+          text.value = "";
+          status.textContent = "댓글을 올렸습니다.";
+        } else {
+          status.textContent = MESSAGES[error] ?? "댓글을 올리지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+          if (error === "wrong_code") who.wrongCode();
+        }
+      } catch {
+        status.textContent = "댓글을 올리지 못했습니다. 쓴 내용은 그대로 있으니 잠시 뒤 다시 눌러 주세요.";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    get(url, { post })
+      .then((result) => {
+        if (result.error) throw new Error(result.error);
+        // 불러오는 사이에 쓴 댓글이 있으면 합칩니다.
+        const loaded = new Set(result.comments.map((c: Comment) => c.id));
+        comments = [...result.comments, ...comments.filter((c) => !loaded.has(c.id))];
+        draw();
+      })
+      .catch(() => {
+        empty.hidden = false;
+        empty.textContent = "댓글을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.";
+      });
   }
 </script>
-
-<style>
-  .comments {
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--sl-color-gray-5);
-  }
-  h2 {
-    font-size: var(--sl-text-h2);
-  }
-  p {
-    margin: 0.25rem 0 1rem;
-    font-size: var(--sl-text-sm);
-    color: var(--sl-color-gray-3);
-  }
-</style>

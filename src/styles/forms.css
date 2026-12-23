@@ -1,0 +1,56 @@
+/* 댓글과 파일 올리기 화면 */
+.kc {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+.kc [hidden] { display: none !important; }
+.kc h2 { margin-bottom: 1rem; font-size: var(--sl-text-h2); }
+.kc .list, .kc .done { list-style: none; padding: 0; }
+.kc .list li { padding-block: 0.9rem; border-bottom: 1px solid var(--sl-color-hairline-light); }
+.kc .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.kc time, .kc .empty, .kc .me, .kc .status, .kc .drop span {
+  font-size: var(--sl-text-sm);
+  font-weight: 400;
+  color: var(--sl-color-gray-3);
+}
+.kc .text { margin-top: 0.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kc form { display: grid; gap: 0.9rem; margin-top: 1.5rem; }
+.kc .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; }
+.kc label { display: grid; gap: 0.3rem; font-size: var(--sl-text-sm); font-weight: 600; }
+.kc input, .kc textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.4rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.kc textarea { resize: vertical; }
+.kc .drop { padding: 1rem; border: 2px dashed var(--sl-color-gray-4); border-radius: 0.4rem; }
+.kc .drop.over { border-color: var(--sl-color-text-accent); background: var(--sl-color-bg-sidebar); }
+.kc .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.kc button { cursor: pointer; font: inherit; }
+.kc .submit {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #f2b04c;
+  color: #12332e;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kc .submit:disabled { opacity: 0.6; cursor: default; }
+.kc .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-sm);
+  text-decoration: underline;
+}
+.kc .done li { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 0.6rem; margin-top: 1rem; }
+.kc .done strong { grid-column: 1 / -1; overflow-wrap: anywhere; }

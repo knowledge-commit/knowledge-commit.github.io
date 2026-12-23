@@ -1,0 +1,151 @@
+---
+import config from "../data/backend.json";
+import "../styles/forms.css";
+import Who from "./Who.astro";
+const url = config.url.trim();
+---
+
+{
+  url ? (
+    <section class="uploader kc" data-url={url}>
+      <form>
+        <Who />
+        <label class="drop">
+          파일
+          <input name="files" type="file" multiple required />
+          <span>여기에 파일을 끌어다 놓아도 됩니다.</span>
+        </label>
+        <div class="foot">
+          <button type="submit" class="submit">
+            파일 올리기
+          </button>
+          <p class="status" role="status" />
+        </div>
+      </form>
+      <ul class="done" />
+    </section>
+  ) : (
+    <p>파일 올리기가 아직 연결되지 않았습니다.</p>
+  )
+}
+
+<script>
+  import { MESSAGES, send, setupWho } from "../backend";
+
+  const CHUNK = 8 * 1024 * 1024; // 드라이브 규칙상 256KB의 배수여야 합니다.
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const toBase64 = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
+  const box = document.querySelector<HTMLElement>(".uploader");
+  if (box) {
+    const url = box.dataset.url!;
+    const form = box.querySelector<HTMLFormElement>("form")!;
+    const input = box.querySelector<HTMLInputElement>("[type=file]")!;
+    const drop = box.querySelector<HTMLElement>(".drop")!;
+    const submit = box.querySelector<HTMLButtonElement>(".submit")!;
+    const status = box.querySelector<HTMLElement>(".status")!;
+    const done = box.querySelector<HTMLElement>(".done")!;
+    const who = setupWho(form);
+
+    for (const type of ["dragover", "dragleave", "drop"]) {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.toggle("over", type === "dragover");
+        const files = (event as DragEvent).dataTransfer?.files;
+        if (type === "drop" && files?.length) input.files = files;
+      });
+    }
+
+    const leave = (event: BeforeUnloadEvent) => event.preventDefault();
+
+    const upload = async (file: File) => {
+      const start = await send(url, { action: "start", fileName: file.name, size: file.size, ...who.read() });
+      if (start.error) throw new Error(start.error);
+      who.remember();
+      let next = 0;
+      let fails = 0;
+      for (;;) {
+        status.textContent = `${file.name} 올리는 중: ${Math.floor((next / file.size) * 100)}%`;
+        let result;
+        try {
+          result = fails
+            ? await send(url, { action: "status", upload: start.upload })
+            : await send(url, {
+                action: "chunk",
+                upload: start.upload,
+                start: next,
+                data: await toBase64(file.slice(next, next + CHUNK)),
+              });
+          if (result.error === "server") throw new Error("server");
+        } catch (error) {
+          // 잠깐 끊겨도 이어서 올립니다.
+          if (++fails > 5) throw error;
+          status.textContent = `${file.name}: 연결이 끊겨 다시 시도하는 중입니다.`;
+          await wait(2000 * fails);
+          continue;
+        }
+        if (result.error) throw new Error(result.error);
+        if (result.link) return result.link as string;
+        fails = 0;
+        next = result.next;
+      }
+    };
+
+    const showLink = (name: string, link: string) => {
+      const item = document.createElement("li");
+      const title = document.createElement("strong");
+      const field = document.createElement("input");
+      const copy = document.createElement("button");
+      title.textContent = name;
+      field.readOnly = true;
+      field.value = link;
+      field.setAttribute("aria-label", `${name} 다운로드 주소`);
+      copy.type = "button";
+      copy.className = "submit";
+      copy.textContent = "주소 복사";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(link);
+          copy.textContent = "복사했습니다";
+        } catch {
+          field.select();
+        }
+      });
+      item.append(title, field, copy);
+      done.append(item);
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const files = [...(input.files ?? [])];
+      submit.disabled = true;
+      addEventListener("beforeunload", leave);
+      try {
+        for (const file of files) {
+          status.textContent = `${file.name} 준비하는 중입니다.`;
+          if (!file.size) throw new Error("empty");
+          showLink(file.name, await upload(file));
+        }
+        input.value = "";
+        status.textContent = "다 올렸습니다. 주소를 복사해 글의 링크 칸에 넣으세요.";
+      } catch (error) {
+        const reason = (error as Error).message;
+        status.textContent =
+          reason === "empty"
+            ? "내용이 없는 파일은 올릴 수 없습니다."
+            : (MESSAGES[reason] ?? "파일을 올리지 못했습니다. 잠시 뒤 다시 해 주세요.");
+        if (reason === "wrong_code") who.wrongCode();
+      } finally {
+        submit.disabled = false;
+        removeEventListener("beforeunload", leave);
+      }
+    });
+  }
+</script>

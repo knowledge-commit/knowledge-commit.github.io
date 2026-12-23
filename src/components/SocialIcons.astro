@@ -1,11 +1,18 @@
 ---
 import Default from "@astrojs/starlight/components/SocialIcons.astro";
+import config from "../data/backend.json";
 ---
 
 <Default />
+{config.url && <a class="upload" href="/upload/">파일 올리기</a>}
 <a class="write" href="https://app.pagescms.org" target="_blank" rel="noopener">글쓰기</a>
 
 <style>
+  .upload {
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-sm);
+    white-space: nowrap;
+  }
   .write {
     padding: 0.35rem 0.9rem;
     border-radius: 0.4rem;
