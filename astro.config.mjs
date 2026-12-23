@@ -40,7 +40,10 @@ export default defineConfig({
       title: "Knowledge Commit",
       locales: { root: { label: "한국어", lang: "ko" } },
       // 제목 아래에 작성자를 보여주는 컴포넌트
-      components: { PageTitle: "./src/components/PageTitle.astro" },
+      components:{
+	  PageTitle: "./src/components/PageTitle.astro",
+	  SocialIcons: "./src/components/SocialIcons.astro",
+	},
       sidebar: buildSidebar(),
     }),
   ],
