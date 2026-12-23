@@ -3,33 +3,33 @@ media:
   output: /images
 
 content:
-  - name: forensic
-    label: 포렌식
+  - name: posts
+    label: 글
     type: collection
-    path: src/content/docs/forensic
-    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
+    path: src/content/docs/posts
     filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    operations:
+      rename: false
+    view:
+      fields: [title, topic, author]
     fields:
       - { name: title, label: 제목, type: string, required: true }
+      - name: topic
+        label: 주제
+        type: reference
+        required: true
+        options:
+          collection: topics
+          value: "{fields.name}"
+          label: "{fields.name}"
+          search: name
       - { name: author, label: 작성자, type: string }
       - { name: body, label: 본문, type: rich-text }
-  - name: python
-    label: Python
-    type: collection
-    path: src/content/docs/python
-    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
-    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+
+  - name: topics
+    label: 주제 관리
+    type: file
+    path: src/data/topics.json
+    list: true
     fields:
-      - { name: title, label: 제목, type: string, required: true }
-      - { name: author, label: 작성자, type: string }
-      - { name: body, label: 본문, type: rich-text }
-  - name: free
-    label: 자유 주제
-    type: collection
-    path: src/content/docs/free
-    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
-    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
-    fields:
-      - { name: title, label: 제목, type: string, required: true }
-      - { name: author, label: 작성자, type: string }
-      - { name: body, label: 본문, type: rich-text }
+      - { name: name, label: 주제 이름, type: string, required: true }

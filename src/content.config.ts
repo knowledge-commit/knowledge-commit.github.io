@@ -7,7 +7,10 @@ export const collections = {
   docs: defineCollection({
     loader: docsLoader(),
     schema: docsSchema({
-      extend: z.object({ author: z.string().nullish() }),
+      extend: z.object({
+        author: z.string().nullish(),
+        topic: z.string().nullish(),
+      }),
     }),
   }),
 };
