@@ -3,7 +3,7 @@ import Default from "@astrojs/starlight/components/PageTitle.astro";
 import { laneColor, laneOf, postDate } from "../lib";
 
 const { entry } = Astro.locals.starlightRoute;
-const { author, topic, description } = entry.data;
+const { author, topic, group, description } = entry.data;
 const isHome = !entry.id || entry.id === "index";
 const date = postDate(entry.id);
 ---
@@ -15,7 +15,7 @@ const date = postDate(entry.id);
     <p class="meta">
       {topic && (
         <span class="topic" style={`--lane: ${laneColor(laneOf(topic))}`}>
-          {topic}
+          {group ? `${topic} / ${group}` : topic}
         </span>
       )}
       {author && <span>{author}</span>}

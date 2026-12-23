@@ -3,9 +3,13 @@ import { getCollection } from "astro:content";
 import { laneColor, laneOf, postDate, topicNames } from "../lib";
 
 // 최신 글을 커밋 그래프처럼 보여줍니다. 세로줄 하나가 주제 하나입니다.
+let bots = 0;
 const posts = (await getCollection("docs"))
-  .filter(({ id }) => id.startsWith("posts/"))
+  // 날짜로 시작하는 글만 보여줍니다. (점수 비교 같은 고정 페이지는 제외)
+  .filter(({ id }) => /^posts\/\d{4}-/.test(id))
   .sort((a, b) => b.id.localeCompare(a.id))
+  // 자동으로 올라온 글은 최신 3개까지만 보여줘 친구들 글이 밀리지 않게 합니다.
+  .filter(({ data }) => data.author !== "뉴스봇" || ++bots <= 3)
   .slice(0, 8);
 const lanes = topicNames.slice(0, 6);
 ---

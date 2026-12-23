@@ -33,6 +33,14 @@ content:
           value: "{fields.name}"
           label: "{fields.name}"
           search: name
+      - name: group
+        label: 하위 그룹 (없으면 비워 두세요)
+        type: reference
+        options:
+          collection: groups
+          value: "{fields.name}"
+          label: "{fields.topic} / {fields.name}"
+          search: name,topic
       - name: author
         label: 작성자
         type: reference
@@ -57,6 +65,23 @@ content:
     list: true
     fields:
       - { name: name, label: 주제 이름, type: string, required: true }
+
+  - name: groups
+    label: 하위 그룹 관리
+    type: file
+    path: src/data/groups.json
+    list: true
+    fields:
+      - name: topic
+        label: 어느 주제 아래에 둘까요?
+        type: reference
+        required: true
+        options:
+          collection: topics
+          value: "{fields.name}"
+          label: "{fields.name}"
+          search: name
+      - { name: name, label: 그룹 이름, type: string, required: true }
 
   - name: members
     label: 멤버 관리
