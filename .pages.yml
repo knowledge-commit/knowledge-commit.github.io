@@ -33,3 +33,12 @@ content:
     list: true
     fields:
       - { name: name, label: 주제 이름, type: string, required: true }
+
+  - name: home
+    label: 메인 페이지
+    type: file
+    path: src/content/docs/index.md
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: description, label: 검색용 소개, type: string }
+      - { name: body, label: 본문, type: code, options: { format: markdown } }
