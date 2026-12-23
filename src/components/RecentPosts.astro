@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import { laneColor, laneOf, postDate, topicNames } from "../lib";
+
+// 최신 글을 커밋 그래프처럼 보여줍니다. 세로줄 하나가 주제 하나입니다.
+const posts = (await getCollection("docs"))
+  .filter(({ id }) => id.startsWith("posts/"))
+  .sort((a, b) => b.id.localeCompare(a.id))
+  .slice(0, 8);
+const lanes = topicNames.slice(0, 6);
+---
+
+<section class="recent" aria-labelledby="recent-title">
+  <h2 id="recent-title">최근 글</h2>
+  {posts.length === 0 && <p>아직 글이 없습니다. 글쓰기 버튼을 눌러 첫 글을 남겨 보세요.</p>}
+  <ol>
+    {
+      posts.map(({ id, data }) => {
+        const lane = laneOf(data.topic);
+        return (
+          <li>
+            <span class="graph" aria-hidden="true">
+              {lanes.map((_, i) => (
+                <i class:list={{ on: i === lane }} style={`--lane: ${laneColor(i)}`} />
+              ))}
+            </span>
+            <a href={`/${id}/`}>
+              <strong>{data.title}</strong>
+              <span class="info">
+                {data.topic && <span style={`color: ${laneColor(lane)}`}>{data.topic}</span>}
+                {data.author && <span>{data.author}</span>}
+                <span>{postDate(id)}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<style>
+  .recent {
+    margin-bottom: 3rem;
+  }
+  h2 {
+    font-size: var(--sl-text-h2);
+    margin-bottom: 0.75rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    gap: 1rem;
+  }
+  .graph {
+    display: flex;
+    flex: none;
+  }
+  .graph i {
+    position: relative;
+    width: 1.1rem;
+    background: linear-gradient(var(--lane), var(--lane)) center / 2px 100% no-repeat;
+  }
+  .graph .on::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 0.45rem) calc(50% - 0.45rem);
+    border: 3px solid var(--lane);
+    border-radius: 50%;
+    background: var(--sl-color-bg);
+  }
+  a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.8rem 0.9rem;
+    border-radius: 0.4rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  a:hover {
+    background: var(--sl-color-bg-sidebar);
+  }
+  strong {
+    display: block;
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

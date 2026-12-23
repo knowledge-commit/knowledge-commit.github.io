@@ -38,6 +38,12 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Knowledge Commit",
+      logo: { src: "./src/assets/logo.svg", alt: "" },
+      customCss: [
+        "@fontsource/ibm-plex-sans-kr/400.css",
+        "@fontsource/ibm-plex-sans-kr/600.css",
+        "./src/styles/theme.css",
+      ],
       locales: { root: { label: "한국어", lang: "ko" } },
       // 제목 아래에 작성자를 보여주는 컴포넌트
       components:{

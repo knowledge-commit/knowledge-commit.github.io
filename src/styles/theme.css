@@ -1,0 +1,103 @@
+/* 색과 글꼴을 바꾸려면 이 파일만 고치면 됩니다. */
+:root {
+  --sl-font: "IBM Plex Sans KR";
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.2rem;
+
+  /* 어두운 테마 */
+  --sl-color-accent-low: #12332e;
+  --sl-color-accent: #1f8a75;
+  --sl-color-accent-high: #8fe3cf;
+  --sl-color-gray-1: #e8f0ed;
+  --sl-color-gray-2: #c3d0cb;
+  --sl-color-gray-3: #92a39d;
+  --sl-color-gray-4: #566861;
+  --sl-color-gray-5: #2f3f3a;
+  --sl-color-gray-6: #1c2a26;
+  --sl-color-black: #14201d;
+
+  /* 주제 색: 주제 관리에 적힌 순서대로 쓰입니다. */
+  --lane-1: #4fd1b5;
+  --lane-2: #f08db8;
+  --lane-3: #f2b04c;
+  --lane-4: #86b0f5;
+  --lane-5: #b49cf0;
+  --lane-6: #b4d05a;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #cfe8e0;
+  --sl-color-accent: #0d7564;
+  --sl-color-accent-high: #0b4d43;
+  --sl-color-white: #14241f;
+  --sl-color-gray-1: #1e302b;
+  --sl-color-gray-2: #30433d;
+  --sl-color-gray-3: #52665f;
+  --sl-color-gray-4: #7f918b;
+  --sl-color-gray-5: #bccbc5;
+  --sl-color-gray-6: #dfeae5;
+  --sl-color-gray-7: #edf4f1;
+  --sl-color-black: #fbfdfc;
+  --sl-color-bg-nav: #fbfdfc;
+  --sl-color-bg-sidebar: #e8f1ed;
+
+  --lane-1: #0c7a67;
+  --lane-2: #b03a74;
+  --lane-3: #a35f00;
+  --lane-4: #2f66bd;
+  --lane-5: #7050b8;
+  --lane-6: #5b7613;
+}
+
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 제목 띠: 커밋 그래프 그림 */
+.content-panel:has(> .sl-container > h1#_top) {
+  --lane-1: #4fd1b5;
+  --lane-2: #f08db8;
+  --lane-3: #f2b04c;
+  --lane-4: #86b0f5;
+  --lane-5: #b49cf0;
+  --lane-6: #b4d05a;
+  padding-block: 3.25rem 2.75rem;
+  background: #12332e
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 220'%3E%3Cg fill='none' stroke-width='3'%3E%3Cpath stroke='%234fd1b5' d='M0 150H420'/%3E%3Cpath stroke='%23f2b04c' d='M50 150C90 150 90 100 130 100H290C330 100 330 150 370 150'/%3E%3Cpath stroke='%23f08db8' d='M150 100C185 100 185 50 220 50H420'/%3E%3Cpath stroke='%2386b0f5' d='M100 150C135 150 135 195 170 195H420'/%3E%3C/g%3E%3Cg fill='%2312332e' stroke-width='4'%3E%3Cg stroke='%234fd1b5'%3E%3Ccircle cx='50' cy='150' r='8'/%3E%3Ccircle cx='230' cy='150' r='8'/%3E%3Ccircle cx='370' cy='150' r='8'/%3E%3C/g%3E%3Cg stroke='%23f2b04c'%3E%3Ccircle cx='150' cy='100' r='8'/%3E%3Ccircle cx='270' cy='100' r='8'/%3E%3C/g%3E%3Cg stroke='%23f08db8'%3E%3Ccircle cx='240' cy='50' r='8'/%3E%3Ccircle cx='340' cy='50' r='8'/%3E%3C/g%3E%3Ccircle stroke='%2386b0f5' cx='200' cy='195' r='8'/%3E%3Ccircle stroke='%2386b0f5' cx='310' cy='195' r='8'/%3E%3C/g%3E%3C/svg%3E")
+    right center / 16rem auto no-repeat;
+}
+.content-panel > .sl-container > h1#_top {
+  color: #fff;
+}
+/* 제목이 그림과 겹치지 않게 합니다. */
+@media (min-width: 50rem) {
+  .content-panel:has(> .sl-container > h1#_top) > .sl-container {
+    padding-inline-end: 16rem;
+  }
+}
+@media (max-width: 49.99rem) {
+  .content-panel:has(> .sl-container > h1#_top) {
+    padding-block: 2rem 6.5rem;
+    background-size: 11rem auto;
+    background-position: right bottom;
+  }
+}
+
+/* 왼쪽 메뉴의 주제에 같은 색 점을 붙입니다. */
+.sidebar-content .top-level > li > details > summary .group-label::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-inline-end: 0.55rem;
+  border-radius: 50%;
+  background: var(--dot, var(--sl-color-gray-4));
+}
+.sidebar-content .top-level > li:nth-child(6n + 1) { --dot: var(--lane-1); }
+.sidebar-content .top-level > li:nth-child(6n + 2) { --dot: var(--lane-2); }
+.sidebar-content .top-level > li:nth-child(6n + 3) { --dot: var(--lane-3); }
+.sidebar-content .top-level > li:nth-child(6n + 4) { --dot: var(--lane-4); }
+.sidebar-content .top-level > li:nth-child(6n + 5) { --dot: var(--lane-5); }
+.sidebar-content .top-level > li:nth-child(6n) { --dot: var(--lane-6); }

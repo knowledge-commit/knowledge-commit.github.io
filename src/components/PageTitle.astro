@@ -1,15 +1,50 @@
 ---
 import Default from "@astrojs/starlight/components/PageTitle.astro";
-const { author } = Astro.locals.starlightRoute.entry.data;
+import { laneColor, laneOf, postDate } from "../lib";
+
+const { entry } = Astro.locals.starlightRoute;
+const { author, topic, description } = entry.data;
+const isHome = !entry.id || entry.id === "index";
+const date = postDate(entry.id);
 ---
 
 <Default />
-{author && <p class="author">작성자: {author}</p>}
+{isHome && description && <p class="tagline">{description}</p>}
+{
+  (topic || author || date) && (
+    <p class="meta">
+      {topic && (
+        <span class="topic" style={`--lane: ${laneColor(laneOf(topic))}`}>
+          {topic}
+        </span>
+      )}
+      {author && <span>{author}</span>}
+      {date && <span>{date}</span>}
+    </p>
+  )
+}
 
 <style>
-  .author {
-    margin-top: 0.5rem;
-    color: var(--sl-color-gray-3);
+  .tagline {
+    margin-top: 0.75rem;
+    font-size: var(--sl-text-lg);
+    color: #cfe3dc;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.9rem;
     font-size: var(--sl-text-sm);
+    color: #cfe3dc;
+  }
+  .topic::before {
+    content: "";
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--lane);
   }
 </style>
