@@ -43,6 +43,7 @@ export default defineConfig({
       components:{
 	  PageTitle: "./src/components/PageTitle.astro",
 	  SocialIcons: "./src/components/SocialIcons.astro",
+	  MarkdownContent: "./src/components/MarkdownContent.astro",
 	},
       sidebar: buildSidebar(),
     }),

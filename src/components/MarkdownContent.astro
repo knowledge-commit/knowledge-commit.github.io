@@ -1,0 +1,58 @@
+---
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+
+// 글에 등록된 첨부파일 경로를 다운로드 링크로 바꿉니다.
+const { files } = Astro.locals.starlightRoute.entry.data;
+const decode = (text: string) => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+const attachments = [files ?? []]
+  .flat()
+  .filter((path) => path.startsWith("/files/"))
+  .map((path) => {
+    const parts = path.split("/").map(decode);
+    return {
+      name: parts.at(-1),
+      href: parts.map(encodeURIComponent).join("/"),
+    };
+  });
+---
+
+<Default><slot /></Default>
+{
+  attachments.length > 0 && (
+    <section class="attachments" aria-label="첨부파일">
+      <strong>첨부파일</strong>
+      <ul>
+        {attachments.map(({ name, href }) => (
+          <li>
+            <a href={href} download={name}>
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .attachments {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  .attachments ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+  .attachments a {
+    color: var(--sl-color-text-accent);
+    overflow-wrap: anywhere;
+  }
+</style>

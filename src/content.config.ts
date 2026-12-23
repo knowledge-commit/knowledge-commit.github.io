@@ -10,6 +10,7 @@ export const collections = {
       extend: z.object({
         author: z.string().nullish(),
         topic: z.string().nullish(),
+        files: z.union([z.string(), z.array(z.string())]).nullish(),
       }),
     }),
   }),
