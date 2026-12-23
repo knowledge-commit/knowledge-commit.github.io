@@ -1,0 +1,15 @@
+---
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+const { author } = Astro.locals.starlightRoute.entry.data;
+---
+
+<Default />
+{author && <p class="author">작성자: {author}</p>}
+
+<style>
+  .author {
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -1,0 +1,35 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: forensic
+    label: 포렌식
+    type: collection
+    path: src/content/docs/forensic
+    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: author, label: 작성자, type: string }
+      - { name: body, label: 본문, type: rich-text }
+  - name: python
+    label: Python
+    type: collection
+    path: src/content/docs/python
+    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: author, label: 작성자, type: string }
+      - { name: body, label: 본문, type: rich-text }
+  - name: free
+    label: 자유 주제
+    type: collection
+    path: src/content/docs/free
+    # 한글 제목이어도 안전하도록 파일 이름은 작성 시각으로 만듭니다.
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: author, label: 작성자, type: string }
+      - { name: body, label: 본문, type: rich-text }
