@@ -33,7 +33,15 @@ content:
           value: "{fields.name}"
           label: "{fields.name}"
           search: name
-      - { name: author, label: 작성자, type: string }
+      - name: author
+        label: 작성자
+        type: reference
+        required: true
+        options:
+          collection: members
+          value: "{fields.name}"
+          label: "{fields.name}"
+          search: name
       - { name: body, label: 본문, type: rich-text, options: { media: images } }
       - name: files
         label: 첨부파일
@@ -49,6 +57,14 @@ content:
     list: true
     fields:
       - { name: name, label: 주제 이름, type: string, required: true }
+
+  - name: members
+    label: 멤버 관리
+    type: file
+    path: src/data/members.json
+    list: true
+    fields:
+      - { name: name, label: 이름 또는 닉네임, type: string, required: true }
 
   - name: home
     label: 메인 페이지
