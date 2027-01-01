@@ -7,6 +7,13 @@ author: 뉴스봇
 
 자동으로 모은 소식입니다. 제목을 누르면 원문으로 이동합니다.
 
+## 12월 26일
+
+### 그 밖의 소식
+
+- [앤트로픽 직원 “Opus 5.6은 규칙과 안전장치에 지나치게 집착한다”](<https://news.hada.io/topic?id=39710&utm_source=geeknews&utm_medium=rss&utm_campaign=news>) (GeekNews)
+- [클로드 코드, 실행 시간 95%는 대기...메모리 최대 84% 절감 가능](<https://www.aitimes.com/news/articleView.html?idxno=218860>) (AI타임스)
+
 ## 12월 25일
 
 ### 그 밖의 소식
